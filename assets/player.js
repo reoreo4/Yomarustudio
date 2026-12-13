@@ -119,8 +119,8 @@
 
     var row = e.target.closest("[data-src]");
     if (!row) return;
-    // ignore clicks on links / text selection inside a card
-    if (e.target.closest("a")) return;
+    // ignore clicks on links, the dictation answer toggle, or a text selection
+    if (e.target.closest("a, summary, details")) return;
     if (window.getSelection && String(window.getSelection()).length > 0) return;
     e.preventDefault();
     if (state.playAllBtn) {

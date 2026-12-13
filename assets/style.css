@@ -279,7 +279,7 @@ section { margin-top: 46px; scroll-margin-top: 160px; }
 }
 .foot-banner h3 { font-family: var(--serif); font-weight: 600; font-size: 21px; margin: 0 0 4px; }
 .foot-banner p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
-.vols { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.vols { display: grid; gap: 10px; grid-template-columns: 1fr; }
 .vols .vol { padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .vol .k { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--gold); text-transform: uppercase; }
 .vol .n { font-family: var(--serif); font-size: 16px; margin: 4px 0 2px; line-height: 1.3; }
@@ -329,6 +329,8 @@ section { margin-top: 46px; scroll-margin-top: 160px; }
 @media (max-width: 560px) {
   .hint { display: none; }
   section { scroll-margin-top: 130px; }
+  .shop a.btn { margin-left: 0; width: 100%; }
+  .chnav .t { font-size: 14px; }
 }
 @media (max-width: 420px) {
   .topbar .vol { display: none; }
