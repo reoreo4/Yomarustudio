@@ -28,3 +28,14 @@ Page speed toggle (1.0× / 0.8×) changes playback rate in the browser; the file
 Sources live outside this repo (`work/audio-build/`): `parse_outline.py` → `data.json` → `generate_audio.py` → `build_site.py`.
 
 © YomaruStudio. Audio is for use with the book.
+
+## Deploying changes
+
+GitHub Pages is published from the **`gh-pages`** branch (it was auto-enabled when that branch
+was first pushed; the API could not enable it because the connection lacks the Pages permission).
+
+    git push origin main            # keep the source history
+    git push -f origin main:gh-pages   # publish
+
+If you prefer the usual `main` + `/ (root)` source, enable it once in
+**Settings → Pages** and stop pushing `gh-pages`; the content is identical.
