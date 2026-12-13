@@ -9,8 +9,10 @@
 
   var BASE = (document.body.getAttribute("data-audio-base") || "audio/").replace(/\/?$/, "/");
   var RATE_KEY = "ys-rate";
+  var savedRate = 1;
+  try { savedRate = parseFloat(localStorage.getItem(RATE_KEY) || "1"); } catch (err) {}
   var state = {
-    rate: parseFloat(localStorage.getItem(RATE_KEY) || "1") === 0.8 ? 0.8 : 1,
+    rate: savedRate === 0.8 ? 0.8 : 1,
     row: null,
     queue: null,
     qi: 0,
