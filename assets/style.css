@@ -78,6 +78,7 @@ button { font: inherit; color: inherit; }
 }
 .hero h1 {
   font-family: var(--serif); font-weight: 600;
+  text-wrap: balance;
   font-size: clamp(32px, 8.2vw, 50px); line-height: 1.04;
   letter-spacing: -.015em; margin: 0 0 10px;
 }
@@ -94,9 +95,7 @@ button { font: inherit; color: inherit; }
 .controls {
   position: sticky; top: var(--bar); z-index: 30;
   margin-top: 22px; padding: 10px 0;
-  background: linear-gradient(var(--paper) 70%, rgba(250,245,234,.86));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .controls .wrap { padding: 0 20px; }
@@ -131,7 +130,7 @@ button { font: inherit; color: inherit; }
 .hint { flex-basis: 100%; margin: 2px 0 0; font-size: 11.5px; color: var(--muted); letter-spacing: .01em; }
 
 /* ---------- sections ---------- */
-section { margin-top: 46px; }
+section { margin-top: 46px; scroll-margin-top: 160px; }
 .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
 .sec-head .n { font-family: var(--mono); font-size: 11px; color: var(--gold); letter-spacing: .12em; }
 .sec-head h2 { font-family: var(--serif); font-weight: 600; font-size: 24px; margin: 0; letter-spacing: -.01em; }
@@ -281,7 +280,7 @@ section { margin-top: 46px; }
 .foot-banner h3 { font-family: var(--serif); font-weight: 600; font-size: 21px; margin: 0 0 4px; }
 .foot-banner p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 .vols { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
-.vol { padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.vols .vol { padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .vol .k { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--gold); text-transform: uppercase; }
 .vol .n { font-family: var(--serif); font-size: 16px; margin: 4px 0 2px; line-height: 1.3; }
 .vol .d { font-size: 12px; color: var(--muted); }
@@ -327,11 +326,14 @@ section { margin-top: 46px; }
   .dict { grid-template-columns: 1fr 1fr; }
   .vols { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 560px) {
+  .hint { display: none; }
+  section { scroll-margin-top: 130px; }
+}
 @media (max-width: 420px) {
   .topbar .vol { display: none; }
   .controls .row { gap: 8px; }
   .seg { margin-left: 0; }
-  .hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
