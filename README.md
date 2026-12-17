@@ -1,19 +1,26 @@
-# YomaruStudio · Seoul Survival Korean — audio companion
+# YomaruStudio · Seoul Survival Korean — audio companion & web apps
 
-Listening pages that the QR codes in *Seoul Survival Korean Vol. 1 (먹고 마시기)* point to.
+Listening pages and web apps that the QR codes in the books point to.
 
-- **Main:** https://reoreo4.github.io/Yomarustudio/
-- **Chapters:** https://reoreo4.github.io/Yomarustudio/v1/ch01/ … `/v1/ch10/`
-- **Audio files:** `/audio/chNN/chNN-s01.mp3` (sentence), `-q01.mp3` (staff question + model answer), `-d01.mp3` (dictation)
+- **Main (Vol. 1):** https://reoreo4.github.io/Yomarustudio/
+- **Vol. 1 chapters:** https://reoreo4.github.io/Yomarustudio/v1/ch01/ … `/v1/ch10/`
+- **Vol. 1 audio:** `/audio/chNN/chNN-s01.mp3` (sentence), `-q01.mp3` (staff question + model answer), `-d01.mp3` (dictation)
+- **Book 0 (Seoul Survival Hangul) audio:** https://reoreo4.github.io/Yomarustudio/pre/ → `/pre/ch01/` … `/pre/ch10/`
+- **Book 0 web app — Sound & Reading Basics:** https://reoreo4.github.io/Yomarustudio/basics/ (`?ch=1…10` opens that lesson)
+- **Yomaru Hangul Class app:** https://reoreo4.github.io/Yomarustudio/app/ (student access code required)
 
 ## What is in the repo
 
 | Path | Contents |
 |---|---|
-| `index.html` | Chapter list and how-to-listen |
-| `v1/ch01…ch10/index.html` | One page per chapter: 9 key phrases, staff questions, 4 dictation tracks, show card, note |
-| `audio/chNN/*.mp3` | 163 tracks, 64 kbps mono 24 kHz |
+| `index.html` | Vol. 1 chapter list and how-to-listen |
+| `v1`, `v2`, `v3` | One page per chapter for each volume (Vol. 2 and 3 use their own `audio-v2/`, `audio-v3/` folders) |
+| `audio/chNN/*.mp3` | Vol. 1: 163 tracks, 64 kbps mono 24 kHz |
 | `assets/style.css`, `assets/player.js` | Player and design (no external libraries, no ads, no tracking) |
+| `pre/index.html`, `pre/ch01…ch10/index.html` | Book 0 lesson pages: sounds, words, same-or-different pairs, dictation (relative audio paths, no JS) |
+| `pre/chNN/*.mp3` | Book 0: 318 tracks — `sNN-` sound, `wNN-` word, `pNN-` pair, `dNN-` dictation |
+| `basics/` | 「한글 기초 발음 연습실」 — Book 0 web app: lessons by chapter, syllable builder, articulation side view. Audio is a base64 sprite loaded per consonant group (`audio/s-syl-*.js`) |
+| `app/` | 「요마루 한글 학습 웹앱」 — class/self-study app: 30 chapters of Vol. 1–3, 6-part-of-speech colour code, articulation popup, pen. Gated by a student access code (`auth.js`) |
 
 ## Audio structure
 
@@ -25,17 +32,18 @@ Page speed toggle (1.0× / 0.8×) changes playback rate in the browser; the file
 
 ## Rebuilding
 
-Sources live outside this repo (`work/audio-build/`): `parse_outline.py` → `data.json` → `generate_audio.py` → `build_site.py`.
+- Vol. 1: sources live outside this repo (`work/audio-build/`): `parse_outline.py` → `data.json` → `generate_audio.py` → `build_site.py`.
+- Book 0: `work/hangul-basics-book/build/` — `links.py` holds every URL printed in the book, `build_site.py` writes `pre/`, `build_book.py` writes the PDF. If the book's QR paths ever change, change `links.py` first.
+- Book 0 app: `work/hangul-basics-app/` → copied to `basics/`.
+- Class app: `work/hangul-builder/` → copied to `app/`.
 
-© YomaruStudio. Audio is for use with the book.
+© YomaruStudio. Audio is for use with the books.
 
 ## Deploying changes
 
-GitHub Pages is published from the **`gh-pages`** branch (it was auto-enabled when that branch
-was first pushed; the API could not enable it because the connection lacks the Pages permission).
+GitHub Pages serves this repository from **`main`**, folder **`/`** (Settings → Pages). Pushing to
+`main` publishes; the Pages build takes about 30 seconds.
 
-    git push origin main            # keep the source history
-    git push -f origin main:gh-pages   # publish
+    git push origin main
 
-If you prefer the usual `main` + `/ (root)` source, enable it once in
-**Settings → Pages** and stop pushing `gh-pages`; the content is identical.
+The `gh-pages` branch is an older copy and is no longer used.
