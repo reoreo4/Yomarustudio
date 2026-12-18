@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0E1419" />
+<title>한글 기초 발음 연습실</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="top">
+  <div class="top__brand">
+    <span class="top__mark" aria-hidden="true">한</span>
+    <div class="top__id">
+      <p class="top__kicker mono">SEOUL SURVIVAL HANGUL</p>
+      <h1 class="top__title">Sound &amp; Reading Basics</h1>
+    </div>
+  </div>
+
+  <div class="seg" role="tablist" aria-label="View">
+    <button class="seg__b is-on" type="button" role="tab" aria-selected="true" data-view="lessons">Lessons</button>
+    <button class="seg__b" type="button" role="tab" aria-selected="false" data-view="builder">Builder</button>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Chapter">
+  <div class="rail__scroll" id="railScroll"></div>
+</nav>
+
+<main class="page" id="page">
+
+  <!-- ── 챕터(또는 조합기 무대) ── -->
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+
+  <!-- ── 소리 카드 · 조음 단면 ── -->
+  <aside class="card" id="card">
+    <div class="card__head">
+      <div class="card__glyph" id="cardGlyph">·</div>
+      <div class="card__id">
+        <p class="card__rom" id="cardRom">Tap a letter</p>
+        <p class="card__ipa mono" id="cardIpa"></p>
+      </div>
+      <button class="card__play" id="cardPlay" type="button" aria-label="Play this sound" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 19.5 12 7 19.5z" /></svg>
+      </button>
+    </div>
+
+    <div class="mouth" id="mouth" aria-label="Side view of the mouth"></div>
+
+    <p class="card__cap" id="cardCap">Tap a letter to see how the mouth makes it.</p>
+
+    <div class="zrow" id="zrow" aria-label="Articulation places"></div>
+
+    <dl class="card__meta" id="cardMeta"></dl>
+
+    <div class="test" id="test" hidden>
+      <b class="test__name" id="testName"></b>
+      <span class="test__text" id="testText"></span>
+    </div>
+
+    <p class="card__tip" id="cardTip" hidden></p>
+
+    <div class="card__ctl">
+      <button class="btn btn--dark" id="replay" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 5.4a7.2 7.2 0 1 1-6.9 9.3" /><path d="M4 4.6v4.4h4.4" /></svg>
+        Replay motion
+      </button>
+      <button class="btn btn--line" id="slow" type="button" aria-pressed="false">Slow</button>
+    </div>
+  </aside>
+
+  <!-- ── 연습(챕터) 또는 자모 트레이(조합기) ── -->
+  <section class="practice" id="practice"></section>
+
+</main>
+
+<footer class="foot">
+  <span>Ignis Press · Yomaru Studio</span>
+  <span class="mono">SEOUL SURVIVAL HANGUL · BASICS</span>
+</footer>
+
+<script src="audio/sprite.js"></script>
+<script src="data.js"></script>
+<script src="artic.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
