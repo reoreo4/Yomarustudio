@@ -37,7 +37,10 @@
   const player = new Audio();
   player.preload = "auto";
   let clipTimer = null;
+  let clipStopTimer = null;
   let seqToken = 0;
+  let quizAutoTimer = null;
+  let quizNextTimer = null;
   let slowOn = false;
   const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=";
 
@@ -83,31 +86,57 @@
     } catch (e) { toast("This device cannot play this sound."); }
   }
 
+  function clearQuizTimers() {
+    clearTimeout(quizAutoTimer);
+    clearTimeout(quizNextTimer);
+    quizAutoTimer = null; quizNextTimer = null;
+  }
+
   function stopSound() {
     seqToken++;
     clearTimeout(clipTimer);
+    clearTimeout(clipStopTimer);
+    clipTimer = null; clipStopTimer = null;
     try { player.pause(); } catch (e) { }
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
 
-  function playOne(ch, cb) {
+  /* 한 구간만 재생하고 그 구간이 끝나면 반드시 멈춥니다 — 다음 음절로 흘러가지 않습니다 */
+  function playOne(ch, cb, my) {
+    if (my !== seqToken) return;
     const e = entryFor(ch);
-    if (!e) { speakTTS(ch); setTimeout(cb, 620); return; }
+    if (!e) {
+      speakTTS(ch);
+      clipTimer = setTimeout(() => { if (my === seqToken) cb(); }, 620);
+      return;
+    }
     loadGroup(e.group).then((url) => {
+      if (my !== seqToken) return;
       if (player.__url !== url) { player.__url = url; player.src = url; }
       const rate = slowOn ? 0.72 : 1;
       const go = () => {
+        if (my !== seqToken) return;
         if (player.muted) player.muted = false;
         try { player.playbackRate = rate; } catch (err) { }
         if ("preservesPitch" in player) player.preservesPitch = true;
         try { player.currentTime = e.start; } catch (err) { }
         const p = player.play();
-        if (p && p.catch) p.catch(() => speechSafe(ch));
+        if (p && p.catch) p.catch(() => { if (my === seqToken) speechSafe(ch); });
+        clearTimeout(clipStopTimer);
+        clipStopTimer = setTimeout(() => {
+          if (my !== seqToken) return;
+          try { player.pause(); } catch (err) { }
+        }, Math.max(120, (e.dur * 1000) / rate + 60));
       };
       if (player.readyState >= 1) go();
       else player.addEventListener("loadedmetadata", go, { once: true });
-      clipTimer = setTimeout(cb, Math.max(230, (e.dur * 1000) / rate + 20));
-    }).catch(() => { speechSafe(ch); setTimeout(cb, 620); });
+      clearTimeout(clipTimer);
+      clipTimer = setTimeout(() => { if (my === seqToken) cb(); }, Math.max(230, (e.dur * 1000) / rate + 20));
+    }).catch(() => {
+      if (my !== seqToken) return;
+      speechSafe(ch);
+      clipTimer = setTimeout(() => { if (my === seqToken) cb(); }, 620);
+    });
   }
 
   function speechSafe(ch) {
@@ -117,6 +146,8 @@
   /* 글자(음절)를 이어서 재생 — 연음 단어는 실제로 나는 소리끼리 붙여 읽습니다 */
   function playText(text, opts) {
     opts = opts || {};
+    /* 학습자가 직접 누른 소리는 대기 중인 퀴즈 자동 재생보다 우선합니다 */
+    if (!opts.auto) { clearTimeout(quizAutoTimer); quizAutoTimer = null; }
     stopSound();
     const my = seqToken;
     const chars = Array.from(text || "");
@@ -131,7 +162,8 @@
       const step = () => {
         if (my !== seqToken) return;
         if (i >= chars.length) { if (opts.onEnd) opts.onEnd(); return; }
-        playOne(chars[i++], step);
+        clearTimeout(clipStopTimer);
+        playOne(chars[i++], step, my);
       };
       step();
     };
@@ -240,6 +272,7 @@
   function showJamo(kind, item, opts) {
     if (!item) return;
     opts = opts || {};
+    clearTimeout(quizAutoTimer); quizAutoTimer = null;   /* 직접 고른 소리가 퀴즈 자동 재생보다 먼저입니다 */
     const baseSound = kind === "jung" ? B.vowelSound[item.g] : kind === "jong" ? B.jongSound[item.rep || item.g] : B.choSound[item.g];
     /* opts.say 가 있으면 그 글자(예: 국)를 들려주고, 카드의 설명은 그 자모 것을 그대로 씁니다 */
     const sound = opts.say || baseSound;
@@ -302,6 +335,7 @@
 
   function showSyllable(chr) {
     if (!st.cho || !st.jung) return;
+    clearTimeout(quizAutoTimer); quizAutoTimer = null;
     const cho = st.cho, jung = st.jung, jong = st.jong;
     const rom = cho.rom + jung.rom + (jong ? jong.rom : "");
     const rows = [
@@ -432,6 +466,9 @@
 
   function setView(v) {
     view = v === "builder" ? "builder" : "lessons";
+    stopSound();
+    clearQuizTimers();
+    if (window.HBArtic) HBArtic.stop();
     syncSeg();
     if (view === "builder") { renderBuilder(); markRail(-1); }
     else renderChapter(cur);
@@ -493,6 +530,9 @@
   function renderChapter(n) {
     cur = n;
     if (view !== "lessons") { view = "lessons"; syncSeg(); }
+    stopSound();
+    clearQuizTimers();
+    if (window.HBArtic) HBArtic.stop();
     markRail(n);
 
     if (n === 0) { renderAll(); return; }
@@ -510,18 +550,11 @@
       '<h2 class="ch__en">' + esc(ch.en) + "</h2>" +
       '<p class="ch__ko">' + esc(ch.ko) + "</p>" +
       '<p class="ch__goal">' + esc(ch.goal) + "</p>" +
-      (tiles.length ? '<div class="ch__tools"><button class="btn btn--dark btn--sm" type="button" id="hearAll">▶ Hear all ' + tiles.length + "</button></div>" : "") +
       "</header>" +
       (tiles.length ? '<div class="tiles tiles--wide" id="tiles">' + tiles.map(tileHTML).join("") + "</div>" : "") +
       (ch.note ? '<p class="note">' + esc(ch.note) + "</p>" : "");
 
     bindTiles(sheet);
-    if ($("#hearAll")) {
-      $("#hearAll").addEventListener("click", () => {
-        const seq = tiles.map((t) => t.kind === "jung" ? B.vowelSound[t.g] : t.kind === "jong" ? B.jongSound[t.item.rep] : B.choSound[t.g]).join("");
-        playText(seq);
-      });
-    }
 
     renderPractice(ch);
     prefetch(chapterGlyphs(ch), 3);
@@ -681,6 +714,7 @@
   function showWord(ko) {
     const w = B.words.filter((x) => x.ko === ko)[0];
     if (!w) return;
+    clearTimeout(quizAutoTimer); quizAutoTimer = null;
     const said = Array.from(w.said);
     const src = Array.from(w.ko);
 
@@ -802,12 +836,17 @@
     $("#quizHint").textContent = p.items.length === 2
       ? "Only two letters here — listen for how long the hiss lasts."
       : "Three letters from one place in the mouth. Listen to the air.";
-    setTimeout(() => playQuizItem(), 320);
+    clearTimeout(quizAutoTimer);
+    quizAutoTimer = setTimeout(() => {
+      quizAutoTimer = null;
+      if (view !== "lessons" || !document.getElementById("quizPlay")) return;
+      playQuizItem();
+    }, 320);
   }
 
   function playQuizItem() {
     if (!quiz.item) return;
-    playText(quiz.item.ko);
+    playText(quiz.item.ko, { auto: true });
     prefetch(quiz.item.ko);
   }
 
@@ -838,7 +877,11 @@
       $("#quizMsg").innerHTML = "It was <b>" + right + "</b> (" + esc(quiz.item.air) + "), not " + picked + ". Listen once more.";
     }
     $("#quizScore").textContent = "streak " + quiz.streak + " · best " + quiz.best;
-    setTimeout(() => { if (view === "lessons" && document.getElementById("quizOpts")) quizNew(); }, 1900);
+    clearTimeout(quizNextTimer);
+    quizNextTimer = setTimeout(() => {
+      quizNextTimer = null;
+      if (view === "lessons" && document.getElementById("quizOpts")) quizNew();
+    }, 1900);
   }
 
   /* ═══════════════ 7. 조합기 ═══════════════ */
