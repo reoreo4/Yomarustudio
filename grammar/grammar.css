@@ -58,7 +58,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chip {
   display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .35); font-size: 12px; letter-spacing: .04em; color: #fff;
-  background: rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .08); white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .topbar .vol { display: none; }
+  .wordmark { letter-spacing: .14em; font-size: 13px; }
 }
 
 /* ---------- hero ---------- */
